@@ -1,36 +1,45 @@
 
-// Get the Analyze button
 const analyzeBtn = document.getElementById("analyzeBtn");
-
-// Get the message input box
 const messageInput = document.getElementById("messageInput");
+const resultDiv = document.getElementById("result");
 
-// Get the result area
-const result = document.getElementById("result");
-
-// When user clicks Analyze
-analyzeBtn.addEventListener("click", function() {
-
-    // Read the entered message
+analyzeBtn.addEventListener("click", async function () {
     const message = messageInput.value.trim();
 
-    // Check whether message is empty
-    if (message === "") {
-
-        result.innerHTML =
-            "⚠️ Please enter a message first.";
-
-        result.style.color = "red";
-
+    if (!message) {
+        resultDiv.innerHTML = "Please enter a message first.";
+        return;
     }
 
-    else {
+    resultDiv.innerHTML = "Analyzing message...";
 
-        result.innerHTML =
-            "✅ Message received! AI analysis will be connected soon.";
+    try {
+        const response = await fetch("/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: message })
+        });
 
-        result.style.color = "green";
+        const data = await response.json();
 
+        if (!response.ok) {
+            resultDiv.textContent = data.error || "Something went wrong.";
+            return;
+        }
+
+        resultDiv.innerHTML = `
+            <h3>${data.verdict}</h3>
+            <p>${data.explanation}</p>
+            <p><strong>Warning signs:</strong></p>
+            <p>${data.warning_signs.length
+                ? data.warning_signs.join(", ")
+                : "No known warning signs found."}</p>
+        `;
+
+    } catch (error) {
+        resultDiv.textContent = "Unable to analyze. Please try again.";
+        console.error(error);
     }
-
 });
