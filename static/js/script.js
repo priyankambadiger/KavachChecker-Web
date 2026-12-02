@@ -7,11 +7,11 @@ analyzeBtn.addEventListener("click", async function () {
     const message = messageInput.value.trim();
 
     if (!message) {
-        resultDiv.innerHTML = "Please enter a message first.";
+        resultDiv.textContent = "Please enter a message first.";
         return;
     }
 
-    resultDiv.innerHTML = "Analyzing message...";
+    resultDiv.textContent = "Analyzing message...";
 
     try {
         const response = await fetch("/analyze", {
@@ -19,7 +19,7 @@ analyzeBtn.addEventListener("click", async function () {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ message: message })
+            body: JSON.stringify({ message })
         });
 
         const data = await response.json();
@@ -30,12 +30,24 @@ analyzeBtn.addEventListener("click", async function () {
         }
 
         resultDiv.innerHTML = `
-            <h3>${data.verdict}</h3>
+            <h2>${data.verdict}</h2>
+
+            <h1>Risk Score: ${data.score}/100</h1>
+
+            <progress value="${data.score}" max="100"></progress>
+
             <p>${data.explanation}</p>
-            <p><strong>Warning signs:</strong></p>
+
+            <h3>Warning Signs</h3>
             <p>${data.warning_signs.length
                 ? data.warning_signs.join(", ")
                 : "No known warning signs found."}</p>
+
+            <h3>Detected Categories</h3>
+            <p>${data.categories.join(", ") || "None"}</p>
+
+            <h3>Safety Recommendation</h3>
+            <p>${data.recommendation}</p>
         `;
 
     } catch (error) {
